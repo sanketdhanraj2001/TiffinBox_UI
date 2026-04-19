@@ -80,6 +80,7 @@ class AuthService {
   }
 
   async sendEmailOtp(email: string): Promise<boolean> {
+    debugger
     const response = await apiClient.post<ApiResponse<boolean>>('/auth/send-email-otp', { email });
     return response.data.success;
   }
