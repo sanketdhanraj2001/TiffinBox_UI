@@ -1,22 +1,8 @@
 import { apiClient } from '../api/axios.config';
-import { tokenService } from './token.service';
+import { TokenService } from '../services/token.service';
 import { storageService } from './storage.service';
-import {
-  LoginRequest,
-  LoginResponse,
-  RegisterRequest,
-  RegisterResponse,
-  VerifyOtpRequest,
-  SendMobileOtpRequest,
-  VerifyMobileOtpRequest,
-  ForgotPasswordRequest,
-  ResetPasswordRequest,
-  ChangePasswordRequest,
-  UpdateProfileRequest,
-  User,
-  ApiResponse,
-} from '../types/auth.types';
-import { envConfig } from '../config/env.config';
+
+import type { ApiResponse, ChangePasswordRequest, LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, ResetPasswordRequest, UpdateProfileRequest, User, VerifyMobileOtpRequest, VerifyOtpRequest } from '../types/auth.types';
 
 class AuthService {
   private static instance: AuthService;
@@ -35,7 +21,7 @@ class AuthService {
     
     if (response.data.success && response.data.data) {
       const { accessToken, refreshToken, user } = response.data.data;
-      tokenService.setTokens(accessToken, refreshToken);
+      TokenService.setTokens(accessToken, refreshToken);
       storageService.setUser(user);
       return response.data.data;
     }
@@ -59,12 +45,12 @@ class AuthService {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      tokenService.clearAll();
+      TokenService.clearAll();
     }
   }
 
   async refreshToken(): Promise<string> {
-    const refreshToken = tokenService.getRefreshToken();
+    const refreshToken = TokenService.getRefreshToken();
     if (!refreshToken) {
       throw new Error('No refresh token available');
     }
@@ -76,7 +62,7 @@ class AuthService {
 
     if (response.data.success && response.data.data) {
       const { accessToken, refreshToken: newRefreshToken } = response.data.data;
-      tokenService.setTokens(accessToken, newRefreshToken);
+      TokenService.setTokens(accessToken, newRefreshToken);
       return accessToken;
     }
 
@@ -171,7 +157,7 @@ class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return tokenService.hasValidToken();
+    return TokenService.hasValidToken();
   }
 
   getCurrentUserFromStorage(): User | null {

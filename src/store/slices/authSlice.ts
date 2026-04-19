@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { authService } from '../../services/auth.service';
-import { AuthState, User, LoginRequest, RegisterRequest, UpdateProfileRequest } from '../../types/auth.types';
 import { storageService } from '../../services/storage.service';
+import type { AuthState, LoginRequest, RegisterRequest, UpdateProfileRequest, User } from '../../types/auth.types';
 
 const initialState: AuthState = {
   user: storageService.getUser(),

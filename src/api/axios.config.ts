@@ -1,7 +1,6 @@
-import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosInstance, AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { envConfig } from '../config/env.config';
-import { tokenService } from '../services/token.service';
-import { authService } from '../services/auth.service';
+import { TokenService } from '../services/token.service';
 
 class ApiClient {
   private static instance: ApiClient;
@@ -37,7 +36,7 @@ class ApiClient {
     // Request Interceptor
     this.client.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        const token = tokenService.getAccessToken();
+        const token = TokenService.getAccessToken();
         if (token && config.headers) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -77,7 +76,7 @@ class ApiClient {
       this.isRefreshing = true;
       
       try {
-        const refreshToken = tokenService.getRefreshToken();
+        const refreshToken = TokenService.getRefreshToken();
         if (!refreshToken) {
           throw new Error('No refresh token available');
         }
@@ -88,7 +87,7 @@ class ApiClient {
 
         const { accessToken, refreshToken: newRefreshToken } = response.data.data;
         
-        tokenService.setTokens(accessToken, newRefreshToken);
+        TokenService.setTokens(accessToken, newRefreshToken);
         this.onRefreshSuccess(accessToken);
         
         if (originalRequest.headers) {
@@ -97,7 +96,7 @@ class ApiClient {
         return this.client(originalRequest);
       } catch (error) {
         this.onRefreshFailure();
-        tokenService.clearAll();
+        TokenService.clearAll();
         window.location.href = '/login';
         return Promise.reject(error);
       } finally {

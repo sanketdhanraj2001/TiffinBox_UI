@@ -1,5 +1,5 @@
-import { User } from '../types/auth.types';
 import { envConfig } from '../config/env.config';
+import type { User } from '../types/auth.types';
 
 export class StorageService {
   static setUser(user: User): void {
